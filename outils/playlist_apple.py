@@ -12,7 +12,7 @@ import urllib.request
 from datetime import date
 
 LIEN = os.environ.get("LIEN", "").strip()
-MOTIF = re.compile(r"^https://music\.apple\.com/[a-z]{2}/playlist/[^/?#\s]*/?(pl\.[A-Za-z0-9.\-]+)")
+MOTIF = re.compile(r"^https://(?:embed\.)?music\.apple\.com/[a-z]{2}/playlist/[^/?#\s]*/?(pl\.[A-Za-z0-9.\-]+)")
 
 
 def lire(url):
