@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://itunes.apple.com; connect-src https://itunes.apple.com; img-src 'self' data: https://*.mzstatic.com; media-src https://*.apple.com https://*.mzstatic.com blob:; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://itunes.apple.com; connect-src 'self' https://itunes.apple.com; img-src 'self' data: https://*.mzstatic.com; media-src https://*.apple.com https://*.mzstatic.com blob:; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#17112b">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -31,11 +31,25 @@
 <section data-vue="nouvelle" hidden>
   <header class="barre"><button class="retour" data-vers="accueil" aria-label="Retour">‹</button><h2>Nouvelle playlist</h2></header>
   <label for="nomPl">Nom</label>
-  <input id="nomPl" maxlength="40" placeholder="Rap FR, Années 2000…">
+  <input id="nomPl" maxlength="60" placeholder="Rap FR, Années 2000…">
   <div class="choix3">
+    <button class="carte" id="btApple"><b>🍎 Lien Apple Music</b><span>Une playlist publique, avec son lien de partage</span></button>
     <button class="carte" id="btFichier"><b>📂 Importer un fichier</b><span>Playlist exportée depuis Musique sur Mac</span></button>
     <button class="carte" id="btColler"><b>📋 Coller une liste</b><span>Une chanson par ligne : Titre - Artiste</span></button>
     <button class="carte" id="btChercher"><b>🔎 Chercher des titres</b><span>Ajoute les morceaux un par un</span></button>
+  </div>
+  <div id="zoneApple" hidden>
+    <h3>Playlists Apple Music prêtes</h3>
+    <div id="plApple"><p class="doux">Chargement…</p></div>
+    <h3>Ajouter une nouvelle playlist</h3>
+    <ol class="etapes">
+      <li>Dans Musique : playlist → <b>⋯</b> → <b>Partager</b> → <b>Copier le lien</b>.</li>
+      <li>Colle le lien ici et touche <b>Préparer</b> : GitHub s'ouvre.</li>
+      <li>Touche <b>Run workflow</b>, colle le lien, puis le bouton vert <b>Run workflow</b>.</li>
+      <li>Reviens ici dans 1 minute et touche <b>↻ Actualiser</b> : ta playlist apparaît.</li>
+    </ol>
+    <input id="lienApple" inputmode="url" placeholder="https://music.apple.com/fr/playlist/…">
+    <div class="ligneBoutons"><button class="petit" id="btPreparer">Préparer</button><button class="petit" id="btActualiser">↻ Actualiser</button></div>
   </div>
   <input type="file" id="fichier" accept=".txt,.xml,.m3u,.m3u8,text/plain,text/xml" hidden>
   <div id="zoneColler" hidden>

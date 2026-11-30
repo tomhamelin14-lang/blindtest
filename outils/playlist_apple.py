@@ -79,6 +79,10 @@ def main():
     ident = m.group(1)
     page = lire(LIEN)
     titres = depuis_serveur(page) or depuis_jsonld(page)
+    # La page ajoute parfois des suggestions après la playlist : on garde le nombre exact de morceaux annoncé.
+    annonces = len(re.findall(r'<meta[^>]*property="music:song"', page))
+    if annonces and len(titres) > annonces:
+        titres = titres[:annonces]
     nom = re.search(r'<meta[^>]*property="og:title"[^>]*content="([^"]*)"', page)
     nom = html.unescape(nom.group(1)) if nom else "Playlist Apple Music"
     nom = re.sub(r"\s*(sur|on|-|–)\s*Apple\s*Music\s*$", "", nom).strip()[:60] or "Playlist Apple Music"

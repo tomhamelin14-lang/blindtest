@@ -139,14 +139,44 @@ function afficherAccueil() {
     : '<div class="vide">Aucune playlist pour l\'instant.<br>Crée ta première avec <b>＋ Nouvelle</b> 🎶</div>';
 }
 $('#listePl').onclick = e => { const b = e.target.closest('[data-pl]'); if (b) ouvrirEdition(b.dataset.pl); };
-$('#btNouvelle').onclick = () => { $('#nomPl').value = ''; $('#zoneColler').hidden = true; $('#errNouvelle').textContent = ''; montrer('nouvelle'); };
+$('#btNouvelle').onclick = () => { $('#nomPl').value = ''; $('#zoneColler').hidden = true; $('#zoneApple').hidden = true; $('#errNouvelle').textContent = ''; montrer('nouvelle'); };
 $('#btAide').onclick = () => montrer('aide');
 $('#btJouer').onclick = () => { if (!playlists.some(p => p.pistes.length)) { toast('Crée d\'abord une playlist 🙂'); montrer('nouvelle'); return; } ouvrirReglages(); };
 
 /* ---------- nouvelle playlist ---------- */
 const nouvelId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
-function nomSaisi(defaut) { return ($('#nomPl').value.trim() || defaut).slice(0, 40); }
+function nomSaisi(defaut) { return ($('#nomPl').value.trim() || defaut).slice(0, 60); }
 $('#btFichier').onclick = () => $('#fichier').click();
+/* --- playlists Apple Music publiques (lues par GitHub, voir outils/playlist_apple.py) --- */
+const LIEN_ROBOT = 'https://github.com/tomhamelin14-lang/blindtest/actions/workflows/importer-playlist.yml';
+const ID_OK = /^pl\.[A-Za-z0-9.\-]+$/;
+async function chargerApple() {
+  const z = $('#plApple');
+  try {
+    const r = await fetch('playlists/index.json?' + Date.now(), { cache: 'no-store' });
+    const liste = (await r.json()).filter(p => ID_OK.test(p.id));
+    z.innerHTML = liste.length ? '<ul class="pistes">' + liste.map(p => `<li><span class="txt"><span class="t">${esc(p.nom)}</span><span class="a">${Number(p.nb) || 0} morceaux · ${esc(p.date || '')}</span></span><button class="petit" data-apple="${esc(p.id)}">Importer</button></li>`).join('') + '</ul>'
+      : '<p class="doux">Aucune pour l\'instant.</p>';
+  } catch (e) { z.innerHTML = '<p class="doux">Impossible de charger la liste.</p>'; }
+}
+$('#btApple').onclick = () => { $('#zoneApple').hidden = false; $('#zoneColler').hidden = true; chargerApple(); $('#zoneApple').scrollIntoView({ behavior: 'smooth' }); };
+$('#btActualiser').onclick = chargerApple;
+$('#btPreparer').onclick = async () => {
+  const l = $('#lienApple').value.trim();
+  if (!/^https:\/\/music\.apple\.com\/[a-z]{2}\/playlist\/[^\s]*pl\.[A-Za-z0-9.\-]+/.test(l)) { $('#errNouvelle').textContent = 'Ce lien ne ressemble pas à une playlist Apple Music.'; return; }
+  $('#errNouvelle').textContent = '';
+  try { await navigator.clipboard.writeText(l); toast('Lien copié : colle-le dans GitHub'); } catch (e) {}
+  window.open(LIEN_ROBOT, '_blank', 'noopener');
+};
+$('#plApple').onclick = async e => {
+  const b = e.target.closest('[data-apple]'); if (!b || !ID_OK.test(b.dataset.apple)) return;
+  try {
+    const d = await (await fetch('playlists/' + b.dataset.apple + '.json', { cache: 'no-store' })).json();
+    const lignes = (d.titres || []).filter(x => x && typeof x.t === 'string').map(x => ({ t: String(x.t).slice(0, 200), a: String(x.a || '').slice(0, 200) }));
+    if (!lignes.length) { toast('Playlist vide'); return; }
+    importer(lignes, nomSaisi(String(d.nom || 'Apple Music')));
+  } catch (err) { toast('Impossible de charger cette playlist'); }
+};
 $('#fichier').onchange = async e => {
   const f = e.target.files[0]; e.target.value = ''; if (!f) return;
   try {
@@ -155,7 +185,7 @@ $('#fichier').onchange = async e => {
     importer(lignes, nomSaisi(f.name.replace(/\.[^.]+$/, '')));
   } catch (err) { $('#errNouvelle').textContent = 'Impossible de lire ce fichier.'; }
 };
-$('#btColler').onclick = () => { $('#zoneColler').hidden = false; $('#texteColler').focus(); };
+$('#btColler').onclick = () => { $('#zoneApple').hidden = true; $('#zoneColler').hidden = false; $('#texteColler').focus(); };
 $('#btImporterTexte').onclick = () => {
   const lignes = analyser($('#texteColler').value);
   if (!lignes.length) { $('#errNouvelle').textContent = 'Colle au moins une chanson, une par ligne.'; return; }
