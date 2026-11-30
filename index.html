@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://itunes.apple.com; connect-src https://itunes.apple.com; img-src 'self' data: https://*.mzstatic.com; media-src https://*.apple.com https://*.mzstatic.com blob:; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#17112b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Qui chante ?">
+<link rel="icon" href="icone.svg">
+<link rel="apple-touch-icon" href="icone-180.png">
+<link rel="stylesheet" href="style.css">
+<title>Qui chante ?</title>
+</head>
+<body>
+
+<!-- ACCUEIL -->
+<section data-vue="accueil">
+  <div class="logo"><span class="disque" aria-hidden="true"></span><h1>Qui chante&nbsp;?</h1><p>Le blind test de tes playlists</p></div>
+  <button class="gros" id="btJouer">▶ Jouer</button>
+  <div class="bloc">
+    <div class="titreBloc"><h2>Mes playlists</h2><button class="petit" id="btNouvelle">＋ Nouvelle</button></div>
+    <div id="listePl"></div>
+  </div>
+  <button class="lien" id="btAide">Comment importer une playlist Apple Music ?</button>
+</section>
+
+<!-- NOUVELLE PLAYLIST -->
+<section data-vue="nouvelle" hidden>
+  <header class="barre"><button class="retour" data-vers="accueil" aria-label="Retour">‹</button><h2>Nouvelle playlist</h2></header>
+  <label for="nomPl">Nom</label>
+  <input id="nomPl" maxlength="40" placeholder="Rap FR, Années 2000…">
+  <div class="choix3">
+    <button class="carte" id="btFichier"><b>📂 Importer un fichier</b><span>Playlist exportée depuis Musique sur Mac</span></button>
+    <button class="carte" id="btColler"><b>📋 Coller une liste</b><span>Une chanson par ligne : Titre - Artiste</span></button>
+    <button class="carte" id="btChercher"><b>🔎 Chercher des titres</b><span>Ajoute les morceaux un par un</span></button>
+  </div>
+  <input type="file" id="fichier" accept=".txt,.xml,.m3u,.m3u8,text/plain,text/xml" hidden>
+  <div id="zoneColler" hidden>
+    <textarea id="texteColler" rows="8" placeholder="Bohemian Rhapsody - Queen&#10;Alors on danse - Stromae"></textarea>
+    <button class="gros" id="btImporterTexte">Importer</button>
+  </div>
+  <p class="err" id="errNouvelle"></p>
+</section>
+
+<!-- IMPORT EN COURS -->
+<section data-vue="import" hidden>
+  <header class="barre"><h2 id="impTitre">Import en cours…</h2></header>
+  <p class="doux" id="impInfo">Je cherche chaque morceau dans le catalogue Apple. Ça prend quelques secondes par titre.</p>
+  <div class="jauge"><div id="impJauge"></div></div>
+  <p id="impCompte" class="centre"></p>
+  <ul id="impManquants" class="manquants"></ul>
+  <button class="gros" id="btImpFin" hidden>Voir la playlist</button>
+</section>
+
+<!-- EDITION PLAYLIST -->
+<section data-vue="edition" hidden>
+  <header class="barre"><button class="retour" data-vers="accueil" aria-label="Retour">‹</button><h2 id="edTitre"></h2></header>
+  <div class="rech"><input id="rech" type="search" placeholder="Ajouter un titre ou un artiste…" autocomplete="off"></div>
+  <ul id="resultats" class="pistes"></ul>
+  <h3 id="edCompte"></h3>
+  <ul id="edPistes" class="pistes"></ul>
+  <div class="ligneBoutons">
+    <button class="petit" id="btRenommer">Renommer</button>
+    <button class="petit danger" id="btSupprPl">Supprimer la playlist</button>
+  </div>
+</section>
+
+<!-- REGLAGES PARTIE -->
+<section data-vue="reglages" hidden>
+  <header class="barre"><button class="retour" data-vers="accueil" aria-label="Retour">‹</button><h2>Nouvelle partie</h2></header>
+  <h3>Playlists</h3>
+  <div id="choixPl" class="cases"></div>
+  <h3>Qui joue ?</h3>
+  <div class="segments" id="segJeu">
+    <button data-v="solo" class="on">🎧 Solo</button><button data-v="duel">⚔️ Duel</button><button data-v="soiree">🎉 Soirée</button>
+  </div>
+  <p class="doux" id="descJeu"></p>
+  <div id="zoneJoueurs"></div>
+  <div id="zoneMode">
+    <h3>Mode</h3>
+    <div class="segments" id="segMode"><button data-v="classique" class="on">Classique</button><button data-v="express">⚡ Express</button></div>
+    <p class="doux" id="descMode"></p>
+  </div>
+  <h3>Il faut trouver</h3>
+  <div class="segments" id="segQuestion"><button data-v="titre" class="on">Le titre</button><button data-v="artiste">L'artiste</button><button data-v="mixte">Les deux</button></div>
+  <h3>Manches</h3>
+  <div class="segments" id="segManches"><button data-v="10" class="on">10</button><button data-v="15">15</button><button data-v="20">20</button></div>
+  <p class="err" id="errReglages"></p>
+  <button class="gros" id="btGo">C'est parti !</button>
+</section>
+
+<!-- JEU SOLO -->
+<section data-vue="solo" hidden>
+  <div class="hautJeu"><button class="retour" id="quitter1" aria-label="Quitter">✕</button><span id="soloManche"></span><span id="soloScore" class="score"></span></div>
+  <div class="pochette" id="soloPochette"><span>♪</span></div>
+  <div class="minuteur"><div id="soloMinuteur"></div></div>
+  <p class="question" id="soloQuestion"></p>
+  <div class="reponses" id="soloReponses"></div>
+  <button class="petit" id="btPlusLong" hidden>Écouter plus longtemps</button>
+  <div id="soloReveal" class="reveal" hidden></div>
+  <button class="gros" id="btSuivant1" hidden>Suivant</button>
+</section>
+
+<!-- JEU DUEL -->
+<section data-vue="duel" hidden>
+  <div class="moitie haut" id="duelJ2"></div>
+  <div class="milieu">
+    <button class="retour" id="quitter2" aria-label="Quitter">✕</button>
+    <div id="duelInfo"></div>
+    <button class="petit" id="btSuivant2" hidden>Suivant ›</button>
+  </div>
+  <div class="moitie" id="duelJ1"></div>
+</section>
+
+<!-- JEU SOIREE -->
+<section data-vue="soiree" hidden>
+  <div class="hautJeu"><button class="retour" id="quitter3" aria-label="Quitter">✕</button><span id="soirManche"></span><span></span></div>
+  <div class="tableau" id="soirScores"></div>
+  <div class="pochette" id="soirPochette"><span>♪</span></div>
+  <p class="question" id="soirQuestion">Écoutez bien… et criez la réponse !</p>
+  <div class="ligneBoutons centre"><button class="petit" id="btReecouter">↻ Réécouter</button></div>
+  <button class="gros" id="btReveler">Révéler la réponse</button>
+  <div id="soirReveal" hidden>
+    <div class="reveal" id="soirRep"></div>
+    <p class="doux centre">Qui a trouvé ? Touchez les gagnants</p>
+    <div class="gagnants" id="soirGagnants"></div>
+    <button class="gros" id="btSuivant3">Manche suivante</button>
+  </div>
+</section>
+
+<!-- RESULTATS -->
+<section data-vue="resultats" hidden>
+  <div id="podium"></div>
+  <h3>Les morceaux de la partie</h3>
+  <ul class="pistes" id="recap"></ul>
+  <button class="gros" id="btRejouer">Rejouer</button>
+  <button class="lien" data-vers="accueil">Retour à l'accueil</button>
+</section>
+
+<!-- AIDE -->
+<section data-vue="aide" hidden>
+  <header class="barre"><button class="retour" data-vers="accueil" aria-label="Retour">‹</button><h2>Importer depuis Apple Music</h2></header>
+  <ol class="etapes">
+    <li>Sur ton <b>Mac</b>, ouvre l'app <b>Musique</b> et sélectionne la playlist dans la colonne de gauche.</li>
+    <li>Menu <b>Fichier → Bibliothèque → Exporter la playlist…</b></li>
+    <li>Choisis le format <b>Texte Unicode</b> (ou XML) et enregistre.</li>
+    <li>Envoie le fichier sur ton iPhone (AirDrop, iCloud Drive…), puis ici : <b>＋ Nouvelle → Importer un fichier</b>.</li>
+  </ol>
+  <p class="doux">Le jeu retrouve chaque chanson dans le catalogue Apple et utilise son extrait officiel de 30 secondes : personne n'a besoin d'un abonnement pour jouer.</p>
+  <p class="doux">Sans Mac : <b>Coller une liste</b> (« Titre - Artiste », une ligne par chanson) ou <b>Chercher des titres</b> directement.</p>
+  <p class="doux">Tes playlists restent uniquement sur ton appareil : rien n'est envoyé ailleurs.</p>
+</section>
+
+<div class="toast" id="toast" role="status"></div>
+<script src="app.js"></script>
+</body>
+</html>

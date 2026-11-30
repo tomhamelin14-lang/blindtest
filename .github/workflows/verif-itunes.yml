@@ -1,0 +1,15 @@
+name: Vérifier l'accès au catalogue Apple
+on:
+  workflow_dispatch:
+  push:
+    paths: ['.github/workflows/verif-itunes.yml']
+jobs:
+  verif:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Recherche iTunes + en-têtes CORS
+        run: |
+          curl -s -D - -o reponse.json -H "Origin: https://tomhamelin14-lang.github.io" \
+            "https://itunes.apple.com/search?term=stromae+alors+on+danse&country=FR&media=music&entity=song&limit=1" | grep -i -E "^HTTP|access-control" || true
+          python3 -c "import json;r=json.load(open('reponse.json'))['results'][0];print(r['trackName'],'|',r['artistName'],'|',r['previewUrl'][:60])"
+          curl -s -o /dev/null -w "extrait audio: %{http_code} %{content_type}\n" "$(python3 -c "import json;print(json.load(open('reponse.json'))['results'][0]['previewUrl'])")"
