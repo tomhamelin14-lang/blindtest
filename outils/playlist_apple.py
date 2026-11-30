@@ -85,7 +85,7 @@ def main():
         titres = titres[:annonces]
     nom = re.search(r'<meta[^>]*property="og:title"[^>]*content="([^"]*)"', page)
     nom = html.unescape(nom.group(1)) if nom else "Playlist Apple Music"
-    nom = re.sub(r"\s*(sur|on|-|–)\s*Apple\s*Music\s*$", "", nom).strip()[:60] or "Playlist Apple Music"
+    nom = re.sub(r"\s+(par|by)\s+.+$", "", re.sub(r"\s*(sur|on|-|–)\s*Apple\s*Music\s*$", "", nom)).strip()[:60] or "Playlist Apple Music"
     print(f"Playlist : {nom} · {len(titres)} morceaux (annoncés par Apple : {annonces or '?'})")
     for x in titres[:5]:
         print("  ", x["t"], "—", x["a"])

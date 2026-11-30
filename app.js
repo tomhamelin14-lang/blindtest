@@ -200,7 +200,7 @@ let importEnCours = false;
 async function importer(lignes, nom) {
   if (importEnCours) return;
   importEnCours = true;
-  lignes = lignes.slice(0, 150);
+  if (lignes.length > 150) { lignes = melanger(lignes).slice(0, 150); toast('Grande playlist : 150 titres piochés au hasard'); }
   const pl = { id: nouvelId(), nom, pistes: [] };
   playlists.push(pl); sauver();
   montrer('import');
@@ -209,7 +209,7 @@ async function importer(lignes, nom) {
   const vus = new Set(); let manquants = 0;
   for (let i = 0; i < lignes.length; i++) {
     $('#impJauge').style.width = Math.round(i / lignes.length * 100) + '%';
-    $('#impCompte').textContent = `${i} / ${lignes.length} · ${pl.pistes.length} trouvés`;
+    $('#impCompte').textContent = `${i} / ${lignes.length} · ${pl.pistes.length} trouvés · encore ~${Math.ceil((lignes.length - i) * 2.8 / 60)} min`;
     let res = null;
     for (let essai = 0; essai < 3; essai++) {
       try { res = await trouver(lignes[i]); break; }
