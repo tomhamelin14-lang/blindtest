@@ -106,11 +106,27 @@ function analyser(txt) {
     const iA = tete.findIndex(x => ['artist', 'artiste'].includes(x));
     if (iN >= 0) return lignes.slice(1).map(l => { const c = l.split('\t'); return { t: (c[iN] || '').trim(), a: iA >= 0 ? (c[iA] || '').trim() : '' }; }).filter(x => x.t);
   }
+  if (/[,;]/.test(lignes[0])) {
+    const sep = (lignes[0].match(/;/g) || []).length > (lignes[0].match(/,/g) || []).length ? ';' : ',';
+    const tete = champsCsv(lignes[0], sep).map(x => x.trim().toLowerCase());
+    const iN = [/^(track|song)\s*(name|title)?$/, /^(title|titre|name|nom)$/, /track|title|titre|song/].map(r => tete.findIndex(x => r.test(x) && !/playlist|album/.test(x))).find(i => i >= 0);
+    const iA = tete.findIndex(x => /artist/.test(x));
+    if (iN >= 0 && iA >= 0) return lignes.slice(1).map(l => { const c = champsCsv(l, sep); return { t: (c[iN] || '').trim(), a: (c[iA] || '').split(/[;,]\s*/)[0].trim() }; }).filter(x => x.t);
+  }
   if (/^#EXTM3U/i.test(lignes[0])) return lignes.filter(l => /^#EXTINF/i.test(l)).map(l => ({ raw: l.replace(/^#EXTINF:[^,]*,/i, '').trim() })).filter(x => x.raw);
   return lignes.filter(l => !l.startsWith('#')).map(l => {
     const m = l.split(/\s+[-–—]\s+/);
     return m.length >= 2 ? { t: m[0].trim(), a: m.slice(1).join(' ').trim() } : { raw: l };
   });
+}
+function champsCsv(l, sep) {
+  const out = []; let cur = '', q = false;
+  for (let i = 0; i < l.length; i++) {
+    const ch = l[i];
+    if (q) { if (ch === '"' && l[i + 1] === '"') { cur += '"'; i++; } else if (ch === '"') q = false; else cur += ch; }
+    else if (ch === '"') q = true; else if (ch === sep) { out.push(cur); cur = ''; } else cur += ch;
+  }
+  out.push(cur); return out;
 }
 function analyserPlist(txt) {
   const doc = new DOMParser().parseFromString(txt, 'application/xml'), out = [];

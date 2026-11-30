@@ -34,7 +34,7 @@
   <input id="nomPl" maxlength="60" placeholder="Rap FR, Années 2000…">
   <div class="choix3">
     <button class="carte" id="btApple"><b>🍎 Lien Apple Music</b><span>Une playlist publique, avec son lien de partage</span></button>
-    <button class="carte" id="btFichier"><b>📂 Importer un fichier</b><span>Playlist exportée depuis Musique sur Mac</span></button>
+    <button class="carte" id="btFichier"><b>📂 Importer un fichier</b><span>Export de Musique sur Mac, ou CSV de Tune My Music</span></button>
     <button class="carte" id="btColler"><b>📋 Coller une liste</b><span>Une chanson par ligne : Titre - Artiste</span></button>
     <button class="carte" id="btChercher"><b>🔎 Chercher des titres</b><span>Ajoute les morceaux un par un</span></button>
   </div>
@@ -51,7 +51,7 @@
     <input id="lienApple" inputmode="url" placeholder="https://music.apple.com/fr/playlist/…">
     <div class="ligneBoutons"><button class="petit" id="btPreparer">Préparer</button><button class="petit" id="btActualiser">↻ Actualiser</button></div>
   </div>
-  <input type="file" id="fichier" accept=".txt,.xml,.m3u,.m3u8,text/plain,text/xml" hidden>
+  <input type="file" id="fichier" accept=".txt,.csv,.xml,.m3u,.m3u8,text/plain,text/csv,text/xml" hidden>
   <div id="zoneColler" hidden>
     <textarea id="texteColler" rows="8" placeholder="Bohemian Rhapsody - Queen&#10;Alors on danse - Stromae"></textarea>
     <button class="gros" id="btImporterTexte">Importer</button>
