@@ -19,7 +19,7 @@ let reglages = store.get('qc_reglages', { jeu: 'solo', mode: 'classique', questi
 const sauver = () => { store.set('qc_playlists', playlists); store.set('qc_records', records); store.set('qc_reglages', reglages); };
 function toast(t) { const e = $('#toast'); e.textContent = t; e.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.remove('on'), 2600); }
 function confettis(n = 50) {
-  const c = ['#ff5d8f', '#ffc93c', '#2fd58a', '#4fc3ff', '#b28cff'];
+  const c = ['#c8553d', '#8fae7e', '#e2b04a', '#e8a5a0', '#fbf5e8'];
   for (let i = 0; i < n; i++) {
     const d = document.createElement('div'); d.className = 'confetti';
     d.style.left = Math.random() * 100 + 'vw'; d.style.background = hasard(c);
@@ -34,6 +34,7 @@ let vueActuelle = 'accueil';
 function montrer(v) {
   $$('section[data-vue]').forEach(s => { s.hidden = s.dataset.vue !== v; });
   vueActuelle = v; scrollTo(0, 0);
+  document.body.classList.toggle('plein', v === 'duel');
   if (v === 'accueil') afficherAccueil();
 }
 document.addEventListener('click', e => { const b = e.target.closest('[data-vers]'); if (b) { arreterSon(); montrer(b.dataset.vers); } });
@@ -150,6 +151,11 @@ function mosaique(pl) {
   return '<div class="mosaique">' + imgs.map(p => `<img src="${esc(sur(p.img))}" alt="">`).join('') + '</div>';
 }
 function afficherAccueil() {
+  const m = store.get('qc_mariage', null);
+  $('#surTitre').textContent = m ? 'La kermesse de' : 'Le blind test';
+  $('#titreAccueil').textContent = m ? m.prenoms : 'Qui chante\u00a0?';
+  $('#sousTitre').textContent = m ? 'Qui chante ? · le grand blind test' : 'de tes playlists';
+  $('#dateMariage').textContent = m && m.date ? m.date : ''; $('#dateMariage').hidden = !(m && m.date);
   $('#listePl').innerHTML = playlists.length ? playlists.map(pl => `
     <button class="pl" data-pl="${esc(pl.id)}">${mosaique(pl)}<span><span class="nom">${esc(pl.nom)}</span><span class="nb">${pl.pistes.length} morceau${pl.pistes.length > 1 ? 'x' : ''}</span></span></button>`).join('')
     : '<div class="vide">Aucune playlist pour l\'instant.<br>Crée ta première avec <b>＋ Nouvelle</b> 🎶</div>';
@@ -157,6 +163,25 @@ function afficherAccueil() {
 $('#listePl').onclick = e => { const b = e.target.closest('[data-pl]'); if (b) ouvrirEdition(b.dataset.pl); };
 $('#btNouvelle').onclick = () => { $('#nomPl').value = ''; $('#zoneColler').hidden = true; $('#zoneApple').hidden = true; $('#errNouvelle').textContent = ''; montrer('nouvelle'); };
 $('#btAide').onclick = () => montrer('aide');
+$('#btMariage').onclick = () => { const m = store.get('qc_mariage', {}) || {}; $('#mPrenoms').value = m.prenoms || ''; $('#mDate').value = m.date || ''; montrer('mariage'); };
+$('#btMariageOk').onclick = () => {
+  const prenoms = $('#mPrenoms').value.trim().slice(0, 40);
+  if (!prenoms) { toast('Indique les prénoms des mariés'); return; }
+  store.set('qc_mariage', { prenoms, date: $('#mDate').value.trim().slice(0, 50) }); confettis(70); montrer('accueil');
+};
+$('#btMariageOff').onclick = () => { try { localStorage.removeItem('qc_mariage'); } catch (e) {} montrer('accueil'); };
+
+/* ---------- décor : guirlande d'ampoules + fanions ---------- */
+(function deco() {
+  const W = 400, cols = ['#c8553d', '#8fae7e', '#e2b04a', '#e8a5a0'];
+  const q = (y0, creux, x) => { const t = x / W; return (1 - t) * (1 - t) * y0 + 2 * (1 - t) * t * (y0 + creux) + t * t * y0; };
+  let svg = `<svg viewBox="0 0 ${W} 74" preserveAspectRatio="xMidYMin meet">`;
+  svg += `<path d="M0 6 Q${W / 2} 46 ${W} 6" fill="none" stroke="#11201a" stroke-width="1.6"/>`;
+  for (let i = 1; i < 12; i++) { const x = i * W / 12, y = q(6, 20, x); svg += `<g class="ampoule"><circle cx="${x}" cy="${y + 8}" r="9" fill="#ffd98a" opacity=".22"/><rect x="${x - 2.5}" y="${y}" width="5" height="4" fill="#3a3a3a"/><ellipse cx="${x}" cy="${y + 9}" rx="4.2" ry="5.5" fill="#ffe7b0"/></g>`; }
+  svg += `<path d="M0 30 Q${W / 2} 62 ${W} 30" fill="none" stroke="#d9c49c" stroke-width="1.2"/>`;
+  for (let i = 0; i < 16; i++) { const x = 8 + i * (W - 16) / 15, y = q(30, 16, x); svg += `<path d="M${x - 9} ${y} L${x + 9} ${y} L${x} ${y + 17} Z" fill="${cols[i % 4]}"/>`; }
+  $('#deco').innerHTML = svg + '</svg>';
+})();
 $('#btJouer').onclick = () => { if (!playlists.some(p => p.pistes.length)) { toast('Crée d\'abord une playlist 🙂'); montrer('nouvelle'); return; } ouvrirReglages(); };
 
 /* ---------- nouvelle playlist ---------- */

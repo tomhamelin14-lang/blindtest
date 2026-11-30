@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://itunes.apple.com; connect-src 'self' https://itunes.apple.com; img-src 'self' data: https://*.mzstatic.com; media-src https://*.apple.com https://*.mzstatic.com blob:; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
-<meta name="theme-color" content="#17112b">
+<meta name="theme-color" content="#1f3328">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Qui chante ?">
@@ -15,16 +15,34 @@
 <title>Qui chante ?</title>
 </head>
 <body>
+<div class="deco" id="deco" aria-hidden="true"></div>
 
 <!-- ACCUEIL -->
 <section data-vue="accueil">
-  <div class="logo"><span class="disque" aria-hidden="true"></span><h1>Qui chante&nbsp;?</h1><p>Le blind test de tes playlists</p></div>
+  <div class="logo"><span class="disque" aria-hidden="true"></span>
+    <p class="sur" id="surTitre">Le blind test</p>
+    <h1 id="titreAccueil">Qui chante&nbsp;?</h1>
+    <p id="sousTitre">de tes playlists</p>
+    <span class="date" id="dateMariage" hidden></span></div>
   <button class="gros" id="btJouer">▶ Jouer</button>
   <div class="bloc">
     <div class="titreBloc"><h2>Mes playlists</h2><button class="petit" id="btNouvelle">＋ Nouvelle</button></div>
     <div id="listePl"></div>
   </div>
   <button class="lien" id="btAide">Comment importer une playlist Apple Music ?</button>
+  <button class="lien" id="btMariage">💍 Mode mariage</button>
+</section>
+
+<!-- MODE MARIAGE (enregistré seulement sur cet appareil) -->
+<section data-vue="mariage" hidden>
+  <header class="barre"><button class="retour" data-vers="accueil" aria-label="Retour">‹</button><h2>Mode mariage</h2></header>
+  <p class="doux">L'accueil devient « La kermesse de … ». Ces infos restent uniquement sur cet appareil : elles ne sont jamais publiées.</p>
+  <label for="mPrenoms">Les mariés</label>
+  <input id="mPrenoms" maxlength="40" placeholder="Prénom & Prénom">
+  <label for="mDate">Date et lieu (facultatif)</label>
+  <input id="mDate" maxlength="50" placeholder="Samedi 26 juin · Le domaine">
+  <button class="gros" id="btMariageOk">Activer le mode mariage</button>
+  <button class="lien" id="btMariageOff">Désactiver</button>
 </section>
 
 <!-- NOUVELLE PLAYLIST -->
