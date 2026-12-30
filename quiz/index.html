@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<!-- YouTube refuse la lecture si la page ne dit pas d'où elle vient -->
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>C'est qui ce son ?</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#ffd21f;--ink:#20103a;--paper:#fff8dc;--pink:#ff4f8b;--a:#2450e6;--b:#d41f45;--c:#007a55;--d:#7a2ce0;color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;min-height:100vh;min-height:100dvh;background:var(--bg);color:var(--ink);font:600 17px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.big{font-family:"Lilita One",Nunito,sans-serif;font-weight:400;line-height:1.05;margin:0;text-wrap:balance}
+h1{font-size:clamp(44px,9vw,92px)}h2{font-size:clamp(28px,4vw,44px)}p{margin:0}
+main{max-width:1240px;margin:auto;padding:24px 16px 40px;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}
+section{flex:1;display:flex;flex-direction:column;gap:20px}
+button,input,select{font:inherit;color:inherit}
+button{font-weight:800;min-height:48px;padding:10px 22px;border:0;border-radius:14px;background:var(--ink);color:#fff;cursor:pointer}
+button.light{background:var(--paper);color:var(--ink)}
+button.small{min-height:44px;padding:6px 14px;font-size:15px}
+button:disabled{opacity:.45;cursor:default}
+input,select{width:100%;min-height:50px;font-size:17px;padding:10px 14px;border:2px solid var(--ink);border-radius:14px;background:#fff}
+:focus-visible{outline:4px solid var(--pink);outline-offset:2px}
+form{display:grid;gap:10px}label{display:grid;gap:4px;font-weight:800}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.msg{min-height:1.5em;font-weight:800}
+#net{position:fixed;inset:auto 0 0;background:var(--b);color:#fff;text-align:center;padding:8px;font-weight:800;z-index:9}
+/* accueil */
+#home{justify-content:center;display:grid;grid-template-columns:1.1fr 1fr;align-items:center;align-content:center;gap:32px}
+#home .txt{display:grid;gap:22px;justify-items:start}
+#home form{grid-template-columns:1fr auto;width:min(100%,420px);align-items:end}
+.disc{width:100%;max-width:520px;justify-self:center;animation:spin 14s linear infinite}
+@keyframes spin{to{transform:rotate(1turn)}}
+/* salon */
+.lobby{display:grid;grid-template-columns:minmax(260px,400px) 1fr;gap:36px;align-items:start}
+.qr{background:#fff;border-radius:24px;padding:18px;text-align:center}
+.qr svg{display:block;width:100%;height:auto}
+.code{font-size:44px;letter-spacing:.08em}
+.chips{display:flex;flex-wrap:wrap;gap:10px;padding:0;margin:0;list-style:none}
+.chips li{background:var(--paper);border-radius:14px;padding:4px 6px 4px 14px;display:flex;gap:8px;align-items:center;font-weight:800}
+.chips span{font-weight:600}
+.chips button{background:none;color:inherit;min-height:40px;width:36px;padding:0;font-size:20px}
+.side{display:grid;gap:22px}
+details{background:var(--paper);border-radius:18px;padding:14px 18px}summary{font-weight:800;cursor:pointer;min-height:30px}details form{margin-top:12px}
+/* préparation */
+h3{font:800 21px/1.2 Nunito,sans-serif;margin:0}
+.prep{display:grid;grid-template-columns:minmax(0,430px) minmax(0,1fr);gap:32px;align-items:start}
+#fq{background:var(--paper);border-radius:22px;padding:20px}#fq .light{background:var(--bg)}
+.two{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:end}
+/* manche */
+.stage{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(230px,1fr);gap:20px}
+.video{aspect-ratio:16/9;background:var(--ink);border-radius:20px;overflow:hidden}
+.video iframe,.video>div{width:100%;height:100%;display:block;border:0}
+.info{display:flex;flex-direction:column;gap:14px}
+#clock{font-size:clamp(70px,11vw,140px);line-height:.9;font-variant-numeric:tabular-nums}
+.bar{height:16px;border-radius:9px;background:var(--paper);overflow:hidden}.bar i{display:block;height:100%;width:100%;background:var(--pink);transform-origin:left}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.opt{display:flex;align-items:center;gap:14px;min-height:92px;padding:12px 20px;border-radius:20px;color:#fff;font:400 clamp(24px,3.4vw,42px)/1.1 "Lilita One",Nunito,sans-serif;text-align:left;overflow-wrap:anywhere;transition:opacity .3s}
+.opt b{font-weight:400;opacity:.7}.opt em{margin-left:auto;font:800 20px Nunito,sans-serif}
+.opt:nth-child(1){background:var(--a)}.opt:nth-child(2){background:var(--b)}.opt:nth-child(3){background:var(--c)}.opt:nth-child(4){background:var(--d)}
+.opt.off{opacity:.3}.opt.win{outline:6px solid var(--ink)}
+ol.score{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+ol.score li{display:flex;gap:12px;background:var(--paper);border-radius:12px;padding:8px 16px;font-weight:800;font-size:19px}
+ol.score li span:last-child{margin-left:auto;font-variant-numeric:tabular-nums}
+#end{align-items:center;text-align:center;justify-content:center}#end ol{width:min(100%,620px);text-align:left}
+#end li:first-child{background:var(--pink);font-size:30px}
+/* téléphone */
+.phone{max-width:480px;width:100%;margin:auto}
+.phone .opts{flex:1;grid-template-columns:1fr;grid-auto-rows:1fr}
+.center{flex:1;display:grid;place-content:center;gap:14px;text-align:center}
+.songs{list-style:none;padding:0;margin:0;display:grid;gap:8px}.songs li{display:flex;flex-wrap:wrap;gap:10px;align-items:center;background:var(--paper);border-radius:14px;padding:8px 8px 8px 14px}.songs span{flex:1 1 220px;overflow-wrap:anywhere}.songs small{display:block;font-size:15px}
+@media(max-width:800px){#home,.lobby,.stage,.prep{grid-template-columns:1fr}.disc{max-width:260px;order:-1}#home{gap:18px}#clock{font-size:60px}.opts{gap:10px}#play .opt{min-height:66px;padding:10px 12px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="net" hidden>Connexion perdue, nouvelle tentative…</div>
+<main>
+
+<section id="home">
+  <div class="txt">
+    <h1>C'est qui ce&nbsp;son&nbsp;?</h1>
+    <p>À chacun son plaisir coupable. Une musique passe, quatre prénoms s'affichent : à vous de démasquer le coupable.</p>
+    <div class="row"><button id="create">Lancer la soirée</button><button id="prep" class="light">Préparer le quiz</button><button id="resume" class="light" hidden></button></div>
+    <form id="fcode"><label>J'ai un code<input id="icode" autocomplete="off" autocapitalize="characters" maxlength="6" placeholder="Code à 6 lettres"></label><button class="light">Rejoindre</button></form>
+    <p class="msg" id="homeMsg" role="status"></p>
+  </div>
+  <svg class="disc" viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="98" fill="#20103a"/><g fill="none" stroke="#4a3570"><circle cx="100" cy="100" r="88"/><circle cx="100" cy="100" r="79"/><circle cx="100" cy="100" r="70"/><circle cx="100" cy="100" r="61"/><circle cx="100" cy="100" r="52"/></g><path d="M100 100 38 24A98 98 0 0 1 78 5Z" fill="#fff" opacity=".13"/><path d="M100 100 162 176A98 98 0 0 1 122 195Z" fill="#fff" opacity=".13"/><path d="M100 58a42 42 0 0 1 42 42h-42Z" fill="#2450e6"/><path d="M142 100a42 42 0 0 1-42 42v-42Z" fill="#d41f45"/><path d="M100 142a42 42 0 0 1-42-42h42Z" fill="#007a55"/><path d="M58 100a42 42 0 0 1 42-42v42Z" fill="#7a2ce0"/><circle cx="100" cy="100" r="7" fill="#ffd21f"/></svg>
+</section>
+
+<section id="edit" hidden>
+  <div class="row"><h2 style="flex:1">Préparer le quiz</h2><button id="back" class="light">Retour à l'accueil</button></div>
+  <div class="prep">
+    <form id="fq">
+      <h3 id="ftitle">Nouvelle musique</h3>
+      <label>Lien YouTube<input id="qlink" inputmode="url" autocomplete="off" placeholder="https://youtu.be/…"></label>
+      <div class="two"><label>Commence à<input id="qstart" autocomplete="off" placeholder="0:30"></label><button type="button" id="qtest" class="light">Écouter</button></div>
+      <div class="video" id="pvbox" hidden><div id="pv"></div></div>
+      <label>Le coupable (bonne réponse)<input id="n0" maxlength="20" autocomplete="off" list="names"></label>
+      <label>Autre prénom<input id="n1" maxlength="20" autocomplete="off" list="names"></label>
+      <label>Autre prénom<input id="n2" maxlength="20" autocomplete="off" list="names"></label>
+      <label>Autre prénom<input id="n3" maxlength="20" autocomplete="off" list="names"></label>
+      <datalist id="names"></datalist>
+      <div class="row"><button id="qsave">Ajouter au quiz</button><button type="button" id="qcancel" class="light" hidden>Annuler</button></div>
+      <p class="msg" id="qmsg" role="status"></p>
+    </form>
+    <div class="side">
+      <h3 id="qcount"></h3>
+      <ol class="songs" id="qlist"></ol>
+      <p>Le quiz est gardé dans ce navigateur. Pour l'ouvrir sur un autre ordinateur, enregistrez le fichier puis importez-le là-bas.</p>
+      <div class="row"><button id="exp" class="light">Enregistrer le fichier</button><button id="imp" class="light">Importer un fichier</button><input type="file" id="file" accept=".json,application/json" hidden></div>
+      <p class="msg" id="imsg" role="status"></p>
+    </div>
+  </div>
+</section>
+
+<section id="lobby" hidden>
+  <div class="lobby">
+    <div class="qr"><div id="qr"></div><p>ou le code</p><p class="big code" id="lcode"></p></div>
+    <div class="side">
+      <h2>Scannez pour jouer</h2>
+      <p id="count" role="status"></p>
+      <ul class="chips" id="people"></ul>
+      <div class="row"><label>Temps pour répondre<select id="dur"><option value="15">15 secondes</option><option value="25" selected>25 secondes</option><option value="40">40 secondes</option></select></label>
+      <label>Ordre des musiques<select id="mix"><option value="">Celui du quiz</option><option value="1">Au hasard</option></select></label></div>
+      <div class="row"><button id="start">Commencer</button><button id="quit" class="light">Quitter</button></div>
+    </div>
+  </div>
+</section>
+
+<section id="play" hidden>
+  <div class="row"><h2 id="ptitle" style="flex:1"></h2><span id="pround"></span></div>
+  <div class="stage">
+    <div class="video"><div id="yt"></div></div>
+    <div class="info">
+      <div id="qinfo"><div class="big" id="clock"></div><div class="bar"><i id="bar"></i></div><p id="answered" role="status"></p></div>
+      <ol class="score" id="pscore" hidden></ol>
+      <p class="msg" id="pmsg" role="status"></p>
+      <div class="row"><button id="go" class="light">Lancer le chrono</button><button id="reveal" class="light">Révéler</button><button id="next">Musique suivante</button><button id="skip" class="light">Passer</button></div>
+    </div>
+  </div>
+  <div class="opts" id="popts"></div>
+</section>
+
+<section id="end" hidden><h1>Classement</h1><ol class="score" id="escore"></ol><div class="row"><button id="again">Refaire une partie</button><button id="quit2" class="light">Quitter</button></div></section>
+
+<section id="pjoin" class="phone" hidden><div class="center" style="text-align:left"><h2>Ton prénom ?</h2><p>Il sert à compter tes points.</p><form id="fname"><input id="iname" maxlength="16" autocomplete="given-name" aria-label="Ton prénom"><button>Entrer</button></form><p class="msg" id="jmsg" role="status"></p></div></section>
+
+<section id="pq" class="phone" hidden><p id="pqr"></p><h2>À qui est ce plaisir coupable ?</h2><div class="opts" id="phopts"></div></section>
+<section id="pwait" class="phone" hidden><div class="center"><h2 id="wtitle"></h2><p id="wtext"></p><p class="big" style="font-size:40px" id="wscore"></p></div></section>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
+<script>
+{
+/* Serveurs relais publics et gratuits. La 1re lettre du code dit lequel est utilisé. */
+const BROKERS = {A:'wss://broker.emqx.io:8084/mqtt', B:'wss://broker.hivemq.com:8884/mqtt'};
+const START_AT = 30;            // seconde de départ si le lien n'en précise pas
+const $ = i => document.getElementById(i);
+const el = (tag, txt, cls) => { const e = document.createElement(tag); if (txt != null) e.textContent = txt; if (cls) e.className = cls; return e; };
+const show = id => document.querySelectorAll('main>section').forEach(s => s.hidden = s.id !== id);
+const store = { get(k){ try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, set(k,v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }, del(k){ try { localStorage.removeItem(k); } catch {} } };
+const rnd = n => { const abc = 'ABCDEFGHJKLMNPQRSTUVWXYZ'; return [...crypto.getRandomValues(new Uint32Array(n))].map(x => abc[x % abc.length]).join(''); };
+const shuffle = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const clean = s => String(s ?? '').replace(/\s+/g, ' ').trim().slice(0, 20);
+const same = (a, b) => a.localeCompare(b, 'fr', {sensitivity:'base'}) === 0;
+const s = n => n > 1 ? 's' : '';
+
+function parseYT(txt) {
+  const m = String(txt).match(/(?:youtu\.be\/|[?&]v=|\/(?:shorts|embed|live)\/)([\w-]{11})(?![\w-])/) ;
+  if (!m) return null;
+  const t = String(txt).match(/[?&#](?:t|start)=(?:(\d+)h)?(?:(\d+)m)?(?:(\d+)s?)?/);
+  const at = t ? (+t[1]||0)*3600 + (+t[2]||0)*60 + (+t[3]||0) : 0;
+  return {id: m[1], start: at || START_AT};
+}
+async function lookup(id) { // titre de la vidéo ; si le service ne répond pas, on accepte quand même
+  try {
+    const r = await fetch('https://noembed.com/embed?url=' + encodeURIComponent('https://www.youtube.com/watch?v=' + id), {signal: AbortSignal.timeout(5000)});
+    const d = await r.json(); return d.error ? {bad:true} : {title: String(d.title || '').slice(0, 120)};
+  } catch { return {title:''}; }
+}
+
+let mq, base;
+const topic = c => 'cestquiceson/v1/' + c;
+const send = (t, o, retain) => mq?.publish(base + t, o == null ? '' : JSON.stringify(o), {qos:1, retain:!!retain, properties: retain ? {messageExpiryInterval: 21600} : undefined});
+function connect(code, subs, onMsg) {
+  return new Promise((ok, ko) => {
+    const url = new URLSearchParams(location.search).get('relais') || BROKERS[code[0]];
+    if (!url || !window.mqtt) return ko();
+    const c = mqtt.connect(url, {protocolVersion:5, reconnectPeriod:2000, connectTimeout:7000, keepalive:30});
+    let done = false;
+    const to = setTimeout(() => { if (!done) { c.end(true); ko(); } }, 8000);
+    c.on('connect', () => c.subscribe(subs.map(x => topic(code) + x), {qos:1}, err => {
+      if (err) return; $('net').hidden = true;
+      if (!done) { done = true; clearTimeout(to); mq = c; base = topic(code); ok(); }
+    }));
+    c.on('close', () => { if (done && mq === c) $('net').hidden = false; });
+    c.on('error', () => {});
+    c.on('message', (t, p) => { let o; try { o = JSON.parse(p.toString()); } catch { return; } if (o && typeof o === 'object') onMsg(t.slice(topic(code).length), o); });
+  });
+}
+
+/* ================= ÉCRAN PRINCIPAL ================= */
+let G, player, ready, wantPlay, t0 = 0, tick, lock;
+const save = () => store.set('cqcs-host', {...G, at: Date.now()});
+const person = pid => G.people.find(p => p.pid === pid);
+const byName = n => G.people.find(p => same(p.name, n));
+const ranking = () => [...G.people].sort((a, b) => b.score - a.score);
+const cur = () => G.songs[G.order[G.r]];
+const voters = () => G.people;
+
+function publish() {
+  const q = G.phase === 'q' || G.phase === 'r';
+  send('/state', {phase:G.phase, go:G.go, key:G.key, r:G.r, total:G.order.length, opts: q ? G.opts : [], right: G.phase === 'r' ? cur().owner : null}, true);
+  save();
+}
+function tell(p) {
+  const rank = ranking();
+  send('/to/' + p.pid, {name:p.name, score:p.score, rank: 1 + rank.filter(x => x.score > p.score).length, last:p.last || null,
+    key:G.key, ans: G.ans[p.pid]?.c ?? null}, true);
+}
+const tellAll = () => G.people.forEach(tell);
+
+function hostMsg(t, m) {
+  if (t !== '/in' || typeof m.pid !== 'string' || !/^[A-Z]{12}$/.test(m.pid)) return;
+  let p = person(m.pid);
+  if (m.t === 'join') {
+    const name = clean(m.name); let err = '';
+    if (!p) {
+      const o = byName(name);
+      if (!name) err = 'Écris ton prénom.';
+      else if (o) err = 'Ce prénom est déjà pris, ajoute une initiale.';
+      else if (G.people.length >= 100) err = 'La partie est pleine.';
+      else { p = {pid:m.pid, name, score:0}; G.people.push(p); }
+    }
+    if (err) return send('/to/' + m.pid, {err});
+    tell(p); drawLobby(); save(); if (G.phase === 'q') drawAnswered(); return;
+  }
+  if (!p) return send('/to/' + m.pid, {gone:true});
+  if (m.t === 'ans' && G.phase === 'q' && G.go && m.key === G.key && !G.ans[p.pid] && Number.isInteger(m.c) && m.c >= 0 && m.c < G.opts.length) {
+    G.ans[p.pid] = {c:m.c, ms: Date.now() - t0}; tell(p); save(); drawAnswered();
+    if (voters().every(v => G.ans[v.pid])) reveal();
+  }
+}
+
+function drawLobby() {
+  if (G.phase !== 'lobby') return;
+  $('people').replaceChildren(...G.people.map(p => {
+    const li = el('li', p.name), x = el('button', '×'); x.setAttribute('aria-label', 'Retirer ' + p.name);
+    x.onclick = () => { G.people = G.people.filter(q => q !== p); send('/to/' + p.pid, {gone:true}, true); drawLobby(); save(); };
+    li.append(x); return li;
+  }));
+  const n = G.people.length, m = G.songs.length;
+  $('count').textContent = (n ? `${n} joueur${s(n)}` : 'En attente des joueurs') + `, ${m} musique${s(m)} au programme.`;
+  $('start').disabled = !n;
+}
+function openLobby() {
+  show('lobby'); $('lcode').textContent = G.code; $('dur').value = G.dur; $('mix').value = G.mix;
+  const u = new URL(location.href); u.hash = G.code;
+  const q = qrcode(0, 'M'); q.addData(u.href); q.make(); $('qr').innerHTML = q.createSvgTag({cellSize:4, margin:0, scalable:true});
+  drawLobby(); publish(); tellAll();
+}
+async function host(saved) {
+  $('homeMsg').textContent = 'Connexion…'; $('create').disabled = $('resume').disabled = true;
+  let ok = false;
+  for (const k of saved ? [saved.code[0]] : Object.keys(BROKERS)) {
+    G = saved || {code: k + rnd(5), phase:'lobby', dur:25, mix:'', people:[], songs:Q, order:[], r:0, opts:[], ans:{}, go:false, key:''};
+    try { await connect(G.code, ['/in'], hostMsg); ok = true; break; } catch {}
+  }
+  $('create').disabled = $('resume').disabled = false;
+  if (!ok) { $('homeMsg').textContent = 'Connexion impossible. Vérifie ton Wi-Fi puis réessaie.'; return; }
+  if (pvReady) pv.stopVideo();
+  loadYT(makePlayer);
+  navigator.wakeLock?.request('screen').then(l => lock = l).catch(() => {});
+  if (G.phase === 'lobby') openLobby(); else if (G.phase === 'q') round(); else if (G.phase === 'r') { show('play'); drawReveal(); publish(); } else finish();
+}
+document.addEventListener('visibilitychange', () => { if (G && !document.hidden) navigator.wakeLock?.request('screen').catch(() => {}); });
+
+function loadYT(cb) {
+  if (window.YT?.Player) return cb();
+  window.onYouTubeIframeAPIReady = cb;
+  if (!$('ytapi')) { const sc = el('script'); sc.id = 'ytapi'; sc.src = 'https://www.youtube.com/iframe_api'; document.head.append(sc); }
+}
+function makePlayer() {
+  player = new YT.Player('yt', {width:'100%', height:'100%', playerVars:{playsinline:1, rel:0, autoplay:1, origin:location.origin}, events:{
+    onReady(){ ready = true; if (wantPlay) { const v = wantPlay; wantPlay = null; playSong(v); } },
+    onStateChange(e){ if (e.data === 1 && G.phase === 'q' && !G.go) go(); },
+    onError(){ if (G.phase === 'q') { $('pmsg').textContent = 'YouTube bloque cette vidéo hors de son site. Passez à la suivante.'; $('go').hidden = true; } }
+  }});
+}
+function playSong(v) { if (!ready) { wantPlay = v; return; } player.loadVideoById({videoId:v.id, startSeconds:v.start}); }
+
+function begin() {
+  G.dur = +$('dur').value; G.order = G.songs.map((_, i) => i); if (G.mix) G.order = shuffle(G.order); G.r = 0; G.people.forEach(p => { p.score = 0; p.last = null; }); round();
+}
+function round() {
+  clearInterval(tick);
+  Object.assign(G, {phase:'q', go:false, ans:{}, key:rnd(6), opts:shuffle([cur().owner, ...cur().wrong])});
+  G.people.forEach(p => p.last = null);
+  show('play'); $('ptitle').textContent = 'À qui est ce plaisir coupable ?'; $('pround').textContent = `Musique ${G.r + 1} sur ${G.order.length}`;
+  $('qinfo').hidden = false; $('pscore').hidden = true; $('pmsg').textContent = 'La vidéo se lance…';
+  $('clock').textContent = G.dur; $('bar').style.transform = 'scaleX(1)';
+  $('go').hidden = $('skip').hidden = false; $('reveal').hidden = $('next').hidden = true;
+  drawOpts($('popts'), G.opts); $('answered').textContent = '';
+  tellAll(); publish(); playSong(cur());
+}
+function go() {
+  if (G.phase !== 'q' || G.go) return;
+  G.go = true; t0 = Date.now(); $('go').hidden = true; $('reveal').hidden = false; $('pmsg').textContent = ''; drawAnswered(); publish();
+  tick = setInterval(() => {
+    const left = G.dur - (Date.now() - t0) / 1000;
+    $('clock').textContent = Math.max(0, Math.ceil(left)); $('bar').style.transform = `scaleX(${Math.max(0, left / G.dur)})`;
+    if (left <= -0.7) reveal(); // petite marge pour les réponses en route
+  }, 200);
+}
+function drawAnswered() { const v = voters(); $('answered').textContent = `${v.filter(p => G.ans[p.pid]).length} réponse${s(v.filter(p => G.ans[p.pid]).length)} sur ${v.length}`; }
+function reveal() {
+  if (G.phase !== 'q') return;
+  clearInterval(tick); const song = cur(), v = voters();
+  for (const p of v) {
+    const a = G.ans[p.pid], ok = !!a && G.opts[a.c] === song.owner;
+    const pts = ok ? Math.round(1000 - 500 * Math.min(1, a.ms / (G.dur * 1000))) : 0;
+    p.score += pts; p.last = {ok, pts, none:!a};
+  }
+  G.phase = 'r'; drawReveal(); tellAll(); publish();
+}
+function drawReveal() {
+  const song = cur(); $('ptitle').textContent = "C'était " + song.owner + ' !';
+  $('pround').textContent = `Musique ${G.r + 1} sur ${G.order.length}`; $('pmsg').textContent = song.title;
+  $('qinfo').hidden = true; $('pscore').hidden = false; drawScore($('pscore'), 5);
+  $('go').hidden = $('reveal').hidden = $('skip').hidden = true; $('next').hidden = false;
+  $('next').textContent = G.r + 1 < G.order.length ? 'Musique suivante' : 'Voir le classement';
+  drawOpts($('popts'), G.opts);
+  [...$('popts').children].forEach((d, i) => { d.classList.add(G.opts[i] === song.owner ? 'win' : 'off'); const n = Object.values(G.ans).filter(a => a.c === i).length; if (n) d.append(el('em', n + ' vote' + s(n))); });
+}
+function drawOpts(box, opts, click) {
+  box.replaceChildren(...opts.map((n, i) => { const d = el(click ? 'button' : 'div', null, 'opt'); d.append(el('b', 'ABCD'[i]), el('span', n)); if (click) d.onclick = () => click(i); return d; }));
+}
+function drawScore(ol, max) { ol.replaceChildren(...ranking().slice(0, max).map((p, i) => { const li = el('li'); li.append(el('span', i + 1), el('span', p.name), el('span', p.score)); return li; })); }
+function next() { clearInterval(tick); if (G.r + 1 < G.order.length) { G.r++; round(); } else finish(); }
+function finish() { G.phase = 'end'; if (ready) player.stopVideo(); show('end'); drawScore($('escore'), 10); tellAll(); publish(); }
+function quit() {
+  G.people.forEach(p => send('/to/' + p.pid, null, true));
+  send('/state', {phase:'closed'}, true); store.del('cqcs-host');
+  if (ready) player.stopVideo(); const c = mq; mq = null; c.end(false, () => location.reload());
+}
+
+$('create').onclick = () => { if (Q.length) host(); else $('homeMsg').textContent = "Le quiz est vide : ajoutez d'abord des musiques avec « Préparer le quiz »."; };
+const old = store.get('cqcs-host');
+if (old?.code && Date.now() - old.at < 6 * 36e5) { $('resume').hidden = false; $('resume').textContent = 'Reprendre la partie ' + old.code; $('resume').onclick = () => host(old); }
+$('start').onclick = begin; $('go').onclick = go; $('reveal').onclick = reveal; $('next').onclick = $('skip').onclick = next;
+$('quit').onclick = $('quit2').onclick = quit;
+$('dur').onchange = () => { G.dur = +$('dur').value; save(); };
+$('mix').onchange = () => { G.mix = $('mix').value; save(); };
+$('again').onclick = () => { Object.assign(G, {phase:'lobby', order:[], r:0, ans:{}, opts:[], go:false}); G.people.forEach(p => { p.score = 0; p.last = null; }); openLobby(); };
+
+/* ================= PRÉPARATION ================= */
+let Q = (store.get('cqcs-quiz') || []).filter(valid), editing = -1, pv, pvReady, pvWant;
+function valid(x) { return !!x && /^[\w-]{11}$/.test(x.id) && Number.isFinite(x.start) && typeof x.owner === 'string' && Array.isArray(x.wrong) && x.wrong.length === 3 && x.wrong.every(n => typeof n === 'string'); }
+const mmss = n => Math.floor(n / 60) + ':' + String(Math.floor(n % 60)).padStart(2, '0');
+const secs = t => { t = t.trim(); return !t ? null : /^\d+(:\d{1,2}){0,2}$/.test(t) ? t.split(':').reduce((a, b) => a * 60 + +b, 0) : NaN; };
+function drawQuiz() {
+  const keep = () => { store.set('cqcs-quiz', Q); drawQuiz(); };
+  $('qcount').textContent = Q.length ? `${Q.length} musique${s(Q.length)} dans le quiz` : 'Le quiz est vide pour le moment';
+  $('qlist').replaceChildren(...Q.map((x, i) => {
+    const li = el('li'), t = el('span', `${i + 1}. ${x.owner}`), up = el('button', 'Monter', 'small light'), ed = el('button', 'Modifier', 'small'), rm = el('button', 'Supprimer', 'small light');
+    t.append(el('small', x.title || 'Vidéo ' + x.id), el('small', 'Avec ' + x.wrong.join(', ')));
+    up.disabled = !i; up.onclick = () => { [Q[i - 1], Q[i]] = [Q[i], Q[i - 1]]; reset(); keep(); };
+    ed.onclick = () => { editing = i; $('qlink').value = 'https://youtu.be/' + x.id; $('qstart').value = mmss(x.start); [x.owner, ...x.wrong].forEach((n, k) => $('n' + k).value = n); $('ftitle').textContent = 'Modifier la musique ' + (i + 1); $('qsave').textContent = 'Enregistrer'; $('qcancel').hidden = false; $('qmsg').textContent = ''; $('fq').scrollIntoView({block:'nearest'}); $('qlink').focus(); };
+    rm.onclick = () => { if (rm.dataset.sure) { Q.splice(i, 1); reset(); keep(); } else { rm.dataset.sure = 1; rm.textContent = 'Sûr ?'; } };
+    li.append(t, up, ed, rm); return li;
+  }));
+  $('names').replaceChildren(...[...new Set(Q.flatMap(x => [x.owner, ...x.wrong]))].sort().map(n => { const o = el('option'); o.value = n; return o; }));
+}
+function reset() { editing = -1; $('fq').reset(); $('ftitle').textContent = 'Nouvelle musique'; $('qsave').textContent = 'Ajouter au quiz'; $('qcancel').hidden = true; $('qmsg').textContent = ''; $('pvbox').hidden = true; if (pvReady) pv.stopVideo(); }
+function readLink() { // lien + moment de départ, ou null avec le message affiché
+  const v = parseYT($('qlink').value), t = secs($('qstart').value);
+  if (!v) { $('qmsg').textContent = "Ce n'est pas un lien de vidéo YouTube."; return null; }
+  if (Number.isNaN(t)) { $('qmsg').textContent = 'Écrivez le départ comme 1:05.'; return null; }
+  if (t != null) v.start = t; return v;
+}
+$('prep').onclick = () => { show('edit'); drawQuiz(); };
+$('back').onclick = () => { reset(); show('home'); $('homeMsg').textContent = ''; };
+$('qcancel').onclick = reset;
+$('qtest').onclick = () => {
+  const v = readLink(); if (!v) return; $('qmsg').textContent = ''; $('pvbox').hidden = false; const o = {videoId:v.id, startSeconds:v.start};
+  if (pvReady) return pv.loadVideoById(o); pvWant = o; if (pv) return;
+  loadYT(() => { pv = new YT.Player('pv', {width:'100%', height:'100%', playerVars:{playsinline:1, rel:0, origin:location.origin}, events:{
+    onReady(){ pvReady = true; pv.loadVideoById(pvWant); }, onError(){ $('qmsg').textContent = 'YouTube bloque cette vidéo hors de son site. Prenez une autre version de la chanson.'; } }}); });
+};
+$('fq').onsubmit = async e => {
+  e.preventDefault(); const v = readLink(); if (!v) return;
+  const n = [0, 1, 2, 3].map(k => clean($('n' + k).value));
+  if (n.some(x => !x)) return $('qmsg').textContent = 'Il faut les 4 prénoms.';
+  if (n.some((x, i) => n.some((y, j) => j > i && same(x, y)))) return $('qmsg').textContent = 'Les 4 prénoms doivent être différents.';
+  if (Q.some((x, i) => x.id === v.id && i !== editing)) return $('qmsg').textContent = 'Cette vidéo est déjà dans le quiz.';
+  $('qsave').disabled = true; $('qmsg').textContent = 'Vérification…'; const i = await lookup(v.id); $('qsave').disabled = false;
+  if (i.bad) return $('qmsg').textContent = 'YouTube ne trouve pas cette vidéo.';
+  const x = {id:v.id, start:v.start, title:i.title, owner:n[0], wrong:n.slice(1)};
+  if (editing >= 0) Q[editing] = x; else Q.push(x);
+  store.set('cqcs-quiz', Q); reset(); drawQuiz(); $('qmsg').textContent = 'Enregistré.';
+};
+$('exp').onclick = () => { const a = el('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(Q, null, 1)], {type:'application/json'})); a.download = 'quiz-plaisirs-coupables.json'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); };
+$('imp').onclick = () => $('file').click();
+$('file').onchange = async () => { // ajoute les musiques du fichier sans effacer celles déjà là
+  const f = $('file').files[0]; if (!f) return;
+  try {
+    const all = JSON.parse(await f.text()).filter(valid), add = all.filter(x => !Q.some(y => y.id === x.id));
+    Q.push(...add.map(x => ({id:x.id, start:x.start, title:String(x.title || ''), owner:clean(x.owner), wrong:x.wrong.map(clean)}))); store.set('cqcs-quiz', Q); drawQuiz();
+    $('imsg').textContent = `${add.length} musique${s(add.length)} ajoutée${s(add.length)}` + (all.length > add.length ? ', les autres y étaient déjà.' : '.');
+  } catch { $('imsg').textContent = "Ce fichier n'est pas un quiz."; }
+  $('file').value = '';
+};
+
+/* ================= TÉLÉPHONE ================= */
+let S, me, pid, sent = '';
+function wait(a, b, c) { $('wtitle').textContent = a; $('wtext').textContent = b || ''; $('wscore').textContent = c || ''; show('pwait'); }
+function phone() {
+  if (S?.phase === 'closed') return wait('Partie terminée', 'Merci d\'avoir joué !');
+  if (!me) return show('pjoin');
+  if (!S) return wait('On attend la partie…');
+  const pts = me.score + ' pts';
+  if (S.phase === 'lobby') {
+    wait('Salut ' + me.name + ' !', 'Tu es dans la partie. Garde cette page ouverte et regarde le grand écran.');
+  } else if (S.phase === 'q') {
+    if (me.key !== S.key) return wait('Musique suivante…');
+    if (sent === S.key || me.ans != null) return wait('Réponse envoyée', 'Suspense…', me.ans != null ? S.opts[me.ans] : '');
+    if (!S.go) return wait('Prêt ?', 'La musique arrive sur le grand écran.');
+    show('pq'); $('pqr').textContent = `Musique ${S.r + 1} sur ${S.total}`;
+    if ($('phopts').dataset.key !== S.key) { $('phopts').dataset.key = S.key; drawOpts($('phopts'), S.opts, c => { if (sent === S.key) return; sent = S.key; send('/in', {t:'ans', pid, key:S.key, c}); phone(); }); }
+  } else if (S.phase === 'r') {
+    const l = me.last;
+    if (!l) wait("C'était " + S.right, '', pts);
+    else wait(l.ok ? 'Bien vu !' : l.none ? 'Trop tard' : 'Raté', l.ok ? `C'était ${S.right}, +${l.pts} points` : `C'était ${S.right}`, pts);
+  } else if (S.phase === 'end') wait(me.rank === 1 ? 'Victoire !' : `Tu finis ${me.rank}e`, '', pts);
+}
+function phoneMsg(t, m) {
+  if (t === '/state') { S = m; return phone(); }
+  if (m.err) { $('jmsg').textContent = m.err; return; }
+  if (m.gone) { me = null; $('jmsg').textContent = ''; return phone(); }
+  me = m; store.set('cqcs-name', m.name); phone();
+}
+async function join(code) {
+  code = code.toUpperCase().replace(/[^A-Z]/g, '');
+  if (code.length !== 6 || !BROKERS[code[0]]) { $('homeMsg').textContent = 'Le code fait 6 lettres.'; return; }
+  pid = store.get('cqcs-pid'); if (!pid) store.set('cqcs-pid', pid = rnd(12));
+  wait('Connexion…');
+  try { await connect(code, ['/state', '/to/' + pid], phoneMsg); }
+  catch { show('home'); $('icode').value = code; $('homeMsg').textContent = 'Connexion impossible. Vérifie ta connexion puis réessaie.'; return; }
+  if (location.hash.slice(1) !== code) history.replaceState(null, '', '#' + code);
+  $('iname').value = store.get('cqcs-name') || '';
+  setTimeout(() => { if (!S) wait('Partie introuvable', 'Vérifie le code sur le grand écran, puis recharge la page.'); }, 6000);
+  if (!me) phone();
+}
+$('fcode').onsubmit = e => { e.preventDefault(); join($('icode').value); };
+$('fname').onsubmit = e => { e.preventDefault(); $('jmsg').textContent = 'On te fait entrer…'; send('/in', {t:'join', pid, name:$('iname').value}); };
+if (location.hash.length > 1) join(location.hash.slice(1));
+addEventListener('hashchange', () => { if (!G && !mq && location.hash.length > 1) join(location.hash.slice(1)); });
+}
+</script>
+</body>
+</html>
